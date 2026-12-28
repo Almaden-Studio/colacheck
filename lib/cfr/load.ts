@@ -23,7 +23,7 @@ function readCfrFile(filename: string, readFile: ReadFile): string {
   } catch {
     throw new Error(
       `CFR corpus file missing: ${filename}. Expected at lib/cfr/. ` +
-      `If this appears in production but not locally, check outputFileTracingIncludes in next.config.js (Vercel) or worker/cfr-files.ts (Cloudflare).`
+      `If this appears in production but not locally, check worker/cfr-files.ts.`
     )
   }
   if (text.length < 5000) {

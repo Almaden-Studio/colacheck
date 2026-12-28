@@ -20,9 +20,6 @@
 .env.test.local
 .env.production.local
 
-# vercel
-.vercel
-
 # cloudflare
 .wrangler
 .dev.vars

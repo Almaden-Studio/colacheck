@@ -8,7 +8,7 @@ import { getCfrCorpus, type ReadFile } from '@/lib/cfr/load'
 import { enforceReportRules } from '@/lib/enforce'
 import { CFR_SNAPSHOT_DATE } from '@/lib/cfr/snapshot-date'
 
-/** The two things that work differently on each host. */
+/** What the Worker supplies. */
 export interface CheckHost {
   /** Reads one regulation file from lib/cfr. */
   readCfrFile: ReadFile

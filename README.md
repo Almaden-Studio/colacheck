@@ -19,35 +19,33 @@ Checks beverage alcohol labels against 27 CFR federal regulations using Claude A
    ```
 3. Copy the environment file and add your Anthropic API key:
    ```bash
-   cp .env.example .env.local
+   cp .env.example .dev.vars
    ```
-   Then edit `.env.local` and set `ANTHROPIC_API_KEY`.
+   Then edit `.dev.vars` and set `ANTHROPIC_API_KEY`.
 
 4. Run the dev server:
    ```bash
-   npm run dev
+   npm run preview
    ```
-5. Open [http://localhost:3000](http://localhost:3000)
+5. Open [http://localhost:8787](http://localhost:8787)
 
 ## Deployment
 
-The site is moving from Vercel to Cloudflare Workers. Until the move is finished, a push to `main` deploys to both.
-
-**Cloudflare.** The pages are built as plain files and `worker/index.ts` answers `/api/check` and `/api/lead`. Settings are in `wrangler.jsonc`.
+The site runs on Cloudflare Workers. A push to `main` deploys it. The pages are built as plain files and `worker/index.ts` answers `/api/check` and `/api/lead`. Settings are in `wrangler.jsonc`.
 
 - Build command: `npm run build:cloudflare`
 - Deploy command: `npx wrangler deploy`
 - Secrets (Worker → Settings → Variables and secrets): `ANTHROPIC_API_KEY`, `GOOGLE_VISION_API_KEY`, `ZOHO_EMAIL`, `ZOHO_PASSWORD`
-- The monthly Google Vision count is kept in the Worker itself (`worker/vision-counter.ts`), so Upstash is not needed.
+- The monthly Google Vision count is kept in the Worker itself (`worker/vision-counter.ts`).
 
-**Vercel.** Runs the whole Next.js app. Its route files are named `route.vercel.ts`. Environment variables are listed in `.env.example`.
+`vercel.json` only stops the old Vercel project from building new versions. Its last working copy is the way back. Delete the file when that project is removed.
 
 ## Stack
 
 - **Framework**: Next.js 14 (App Router)
 - **AI**: Anthropic Claude API (vision + structured output)
 - **Styling**: Tailwind CSS
-- **Hosting**: Cloudflare Workers (moving from Vercel)
+- **Hosting**: Cloudflare Workers
 - **DNS**: Cloudflare → colacheck.com
 
 ## Regulatory Basis

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import './globals.css'
-import { Analytics } from '@vercel/analytics/next'
 
 // The font files come from npm packages, not from Google at build time: Google
 // sometimes answers with links that this Next.js version can't read, and the
@@ -45,8 +44,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${inter.variable} ${outfit.variable} ${jetbrains.variable} ${cormorant.variable}`}>
       <body className="bg-ground font-sans text-ink antialiased">
         {children}
-        {/* Vercel's page counter only works on Vercel. */}
-        {!process.env.CLOUDFLARE_BUILD && <Analytics />}
       </body>
     </html>
   )

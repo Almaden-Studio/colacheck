@@ -4,7 +4,7 @@
 	"name": "colacheck",
 	"main": "worker/index.ts",
 	"compatibility_date": "2026-12-17",
-	// Lets the code read the secrets from process.env, as it does on Vercel, and send email.
+	// Lets the code read the secrets from process.env and send email.
 	"compatibility_flags": ["nodejs_compat"],
 	// Keeps the free workers.dev test address on.
 	"workers_dev": true,
