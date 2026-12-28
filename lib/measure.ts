@@ -1,3 +1,5 @@
+import { reserveVisionRequest } from '@/lib/usage-limit'
+
 interface Vertex { x?: number; y?: number }
 
 interface LineAcc {
@@ -38,6 +40,7 @@ export async function measureLabel(
     console.error('[measure]', labelName, 'no usable label width received:', labelWidthMm)
     return null
   }
+  if (!(await reserveVisionRequest())) return null
 
   try {
     const controller = new AbortController()
