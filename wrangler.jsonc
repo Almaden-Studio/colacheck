@@ -21,5 +21,11 @@
 	"durable_objects": {
 		"bindings": [{ "name": "VISION_COUNTER", "class_name": "VisionCounter" }]
 	},
-	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["VisionCounter"] }]
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["VisionCounter"] }],
+	// Test builds of pull requests. They get their own counter and no secrets.
+	"previews": {
+		"durable_objects": {
+			"bindings": [{ "name": "VISION_COUNTER", "class_name": "VisionCounter" }]
+		}
+	}
 }
