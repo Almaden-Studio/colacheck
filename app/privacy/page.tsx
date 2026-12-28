@@ -36,7 +36,7 @@ export default function PrivacyPage() {
 
       <H2>What we collect automatically</H2>
       <P>
-        Aggregate page views, through our host&rsquo;s analytics. It uses no cookies, does not follow you across other
+        Aggregate page views, through Cloudflare Web Analytics. It uses no cookies, does not follow you across other
         websites, and does not build a profile of you. We see that a page was viewed, not who viewed it. This is why
         the site has no cookie banner — there is nothing to consent to.
       </P>
@@ -46,11 +46,11 @@ export default function PrivacyPage() {
       </P>
 
         <H2>Who else touches your data</H2>
-      <P>These companies, each doing one job:</P>
+      <P>Four companies, each doing one job:</P>
       <UL items={[
         <><strong className="font-medium text-ink">Anthropic</strong> — the AI provider. Your label images are sent to Anthropic to produce your report. This is the core of how the tool works, and it cannot run without it.</>,
         <><strong className="font-medium text-ink">Google Cloud Vision</strong> — used to measure text size on your label before Anthropic reviews it. Your label images pass through this service as part of that measurement step.</>,
-        <><strong className="font-medium text-ink">Vercel and Cloudflare</strong> — hosting and analytics. We are moving from Vercel to Cloudflare.</>,
+        <><strong className="font-medium text-ink">Cloudflare</strong> — hosting and analytics.</>,
         <><strong className="font-medium text-ink">Zoho</strong> — the email service that delivers your report.</>,
       ]} />
       <P>

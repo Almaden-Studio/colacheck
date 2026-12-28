@@ -91,8 +91,7 @@ export default function ReportPage() {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
   }
 
-  // Shrink a data-URL image so the notification payload stays well under
-  // Vercel's request body limit. Adjudication needs a legible image, not print artwork.
+  // Shrink a data-URL image so the emails stay small. Adjudication needs a legible image, not print artwork.
   function downscale(dataUrl, maxEdge = 1400, quality = 0.82) {
     return new Promise((resolve) => {
       if (!dataUrl) return resolve(null)

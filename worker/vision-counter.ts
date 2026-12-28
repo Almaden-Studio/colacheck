@@ -1,5 +1,16 @@
 import { DurableObject } from 'cloudflare:workers'
-import { MONTHLY_LIMIT, billingMonth } from '@/lib/usage-limit'
+
+/** Google's free amount is 1,000 images a month, and no Google setting stops Vision there. */
+const MONTHLY_LIMIT = 950
+
+/** Google Cloud bills by calendar month in Pacific time. */
+function billingMonth(now: Date): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit',
+  }).formatToParts(now)
+  const get = (type: string) => parts.find(p => p.type === type)?.value
+  return `${get('year')}-${get('month')}`
+}
 
 interface Count {
   month: string
