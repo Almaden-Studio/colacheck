@@ -1,4 +1,5 @@
-import { reserveVisionRequest } from '@/lib/usage-limit'
+/** Counts one Vision request and says whether it may be sent. */
+export type ReserveRequest = () => Promise<boolean>
 
 interface Vertex { x?: number; y?: number }
 
@@ -26,9 +27,10 @@ function median(ns: number[]): number {
  */
 export async function measureLabel(
   imageBase64: string,
-  labelWidthMm?: number,
-  labelHeightMm?: number,
-  labelName: string = 'front',
+  labelWidthMm: number | undefined,
+  labelHeightMm: number | undefined,
+  labelName: string,
+  reserveVisionRequest: ReserveRequest,
 ): Promise<string | null> {
   const key = process.env.GOOGLE_VISION_API_KEY
   console.log('[measure]', labelName, '| key present:', !!key, '| widthMm:', labelWidthMm, '| heightMm:', labelHeightMm)

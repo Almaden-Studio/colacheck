@@ -1,10 +1,9 @@
-import { readFileSync } from 'fs'
-import { join } from 'path'
 import { CFR_SNAPSHOT_DATE } from './snapshot-date'
 
 export type CfrCategory = 'wine' | 'spirits' | 'beer'
 
-const CFR_DIR = join(process.cwd(), 'lib', 'cfr')
+/** Returns the text of one regulation file, or throws if it is missing. */
+export type ReadFile = (filename: string) => string
 
 // Part 16 (health warning) applies to all three categories.
 const HEALTH_WARNING = 'part-16-health-warning.md'
@@ -17,15 +16,14 @@ const FILES: Record<CfrCategory, string[]> = {
 
 const cache: Partial<Record<CfrCategory, string>> = {}
 
-function readCfrFile(filename: string): string {
-  const path = join(CFR_DIR, filename)
+function readCfrFile(filename: string, readFile: ReadFile): string {
   let text: string
   try {
-    text = readFileSync(path, 'utf8')
+    text = readFile(filename)
   } catch {
     throw new Error(
       `CFR corpus file missing: ${filename}. Expected at lib/cfr/. ` +
-      `If this appears in production but not locally, check outputFileTracingIncludes in next.config.js.`
+      `If this appears in production but not locally, check outputFileTracingIncludes in next.config.js (Vercel) or worker/cfr-files.ts (Cloudflare).`
     )
   }
   if (text.length < 5000) {
@@ -59,11 +57,11 @@ function readCfrFile(filename: string): string {
  * text rather than restating rules from memory — restating is what produced
  * pre-2022 Part 5 citations in the spirits prompt.
  */
-export function getCfrCorpus(category: CfrCategory): string {
+export function getCfrCorpus(category: CfrCategory, readFile: ReadFile): string {
   const cached = cache[category]
   if (cached) return cached
 
-  const sections = [...FILES[category], HEALTH_WARNING].map(readCfrFile)
+  const sections = [...FILES[category], HEALTH_WARNING].map(name => readCfrFile(name, readFile))
   const corpus = sections.join('\n\n\n')
   cache[category] = corpus
   return corpus

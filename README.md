@@ -31,16 +31,23 @@ Checks beverage alcohol labels against 27 CFR federal regulations using Claude A
 
 ## Deployment
 
-This project is deployed on Vercel. Push to `main` triggers automatic deployment.
+The site is moving from Vercel to Cloudflare Workers. Until the move is finished, a push to `main` deploys to both.
 
-Set `ANTHROPIC_API_KEY` in Vercel project environment variables (Settings → Environment Variables).
+**Cloudflare.** The pages are built as plain files and `worker/index.ts` answers `/api/check` and `/api/lead`. Settings are in `wrangler.jsonc`.
+
+- Build command: `npm run build:cloudflare`
+- Deploy command: `npx wrangler deploy`
+- Secrets (Worker → Settings → Variables and secrets): `ANTHROPIC_API_KEY`, `GOOGLE_VISION_API_KEY`, `ZOHO_EMAIL`, `ZOHO_PASSWORD`
+- The monthly Google Vision count is kept in the Worker itself (`worker/vision-counter.ts`), so Upstash is not needed.
+
+**Vercel.** Runs the whole Next.js app. Its route files are named `route.vercel.ts`. Environment variables are listed in `.env.example`.
 
 ## Stack
 
 - **Framework**: Next.js 14 (App Router)
 - **AI**: Anthropic Claude API (vision + structured output)
 - **Styling**: Tailwind CSS
-- **Hosting**: Vercel
+- **Hosting**: Cloudflare Workers (moving from Vercel)
 - **DNS**: Cloudflare → colacheck.com
 
 ## Regulatory Basis
