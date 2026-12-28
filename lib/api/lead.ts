@@ -1,4 +1,3 @@
-import { NextRequest, NextResponse } from 'next/server'
 import nodemailer from 'nodemailer'
 
 type Check = {
@@ -56,7 +55,7 @@ function shell(inner: string) {
   </div>`
 }
 
-export async function POST(request: NextRequest) {
+export async function handleLead(request: Request): Promise<Response> {
   try {
     const {
       email, company, visitorType, category, overallStatus, passCount, totalCount,
@@ -64,7 +63,7 @@ export async function POST(request: NextRequest) {
     } = await request.json()
 
     if (!email) {
-      return NextResponse.json({ success: false, error: 'Email required.' }, { status: 400 })
+      return Response.json({ success: false, error: 'Email required.' }, { status: 400 })
     }
 
     const transporter = nodemailer.createTransport({
@@ -150,10 +149,10 @@ export async function POST(request: NextRequest) {
       `),
     })
 
-    return NextResponse.json({ success: true })
+    return Response.json({ success: true })
   } catch (error) {
     console.error('Lead API error:', error)
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: error instanceof Error ? error.message : 'An unexpected error occurred.' },
       { status: 500 },
     )

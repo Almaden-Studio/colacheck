@@ -1,0 +1,25 @@
+{
+	// Cloudflare Workers settings. Build command: npm run build:cloudflare
+	// Secrets, set in the Cloudflare dashboard: ANTHROPIC_API_KEY, GOOGLE_VISION_API_KEY, ZOHO_EMAIL, ZOHO_PASSWORD.
+	"name": "colacheck",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-12-17",
+	// Lets the code read the secrets from process.env, as it does on Vercel, and send email.
+	"compatibility_flags": ["nodejs_compat"],
+	// Keeps the free workers.dev test address on.
+	"workers_dev": true,
+	// Keeps recent logs in the dashboard, so a failed check can be looked up.
+	"observability": { "enabled": true },
+	"assets": {
+		"directory": "out",
+		"not_found_handling": "404-page",
+		"run_worker_first": ["/api/*"]
+	},
+	// The regulation text is built into the Worker.
+	"rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+	// Counts Google Vision requests per month.
+	"durable_objects": {
+		"bindings": [{ "name": "VISION_COUNTER", "class_name": "VisionCounter" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["VisionCounter"] }]
+}

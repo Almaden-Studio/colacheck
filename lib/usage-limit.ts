@@ -4,13 +4,13 @@
  * Google's free amount is 1,000 images a month, and Google offers no setting
  * that stops Vision at a monthly total. This counter does. It lives in a Redis
  * database reached over HTTPS (Upstash), because serverless instances share no
- * memory.
+ * memory. On Cloudflare, worker/vision-counter.ts keeps the count instead.
  */
-const MONTHLY_LIMIT = 950
+export const MONTHLY_LIMIT = 950
 const KEEP_SECONDS = 60 * 60 * 24 * 62
 
 /** Google Cloud bills by calendar month in Pacific time. */
-function billingMonth(now: Date): string {
+export function billingMonth(now: Date): string {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit',
   }).formatToParts(now)

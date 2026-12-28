@@ -1,31 +1,35 @@
-import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { WINE_SYSTEM_PROMPT } from '@/lib/wine-prompt'
 import { SPIRITS_SYSTEM_PROMPT } from '@/lib/spirits-prompt'
 import { BEER_SYSTEM_PROMPT } from '@/lib/beer-prompt'
 import type { CheckRequest, ComplianceReport } from '@/lib/types'
-import { measureLabel } from '@/lib/measure'
-import { getCfrCorpus } from '@/lib/cfr/load'
+import { measureLabel, type ReserveRequest } from '@/lib/measure'
+import { getCfrCorpus, type ReadFile } from '@/lib/cfr/load'
 import { enforceReportRules } from '@/lib/enforce'
 import { CFR_SNAPSHOT_DATE } from '@/lib/cfr/snapshot-date'
 
-export const maxDuration = 120
-
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+/** The two things that work differently on each host. */
+export interface CheckHost {
+  /** Reads one regulation file from lib/cfr. */
+  readCfrFile: ReadFile
+  /** Counts one Google Vision request and says whether it may be sent. */
+  reserveVisionRequest: ReserveRequest
+}
 
 const PROMPTS = { wine: WINE_SYSTEM_PROMPT, spirits: SPIRITS_SYSTEM_PROMPT, beer: BEER_SYSTEM_PROMPT }
 const CFR_PARTS = { wine: '27 CFR Part 4', spirits: '27 CFR Part 5', beer: '27 CFR Part 7' }
 
-export async function POST(request: NextRequest) {
+export async function handleCheck(request: Request, host: CheckHost): Promise<Response> {
   try {
+    const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
     const body: CheckRequest = await request.json()
                const { category, imageBase64, imageMimeType, backImageBase64, backImageMimeType, labelWidthMm, labelHeightMm, backLabelWidthMm, backLabelHeightMm } = body
 
     if (!imageBase64 || !imageMimeType)
-      return NextResponse.json({ success: false, error: 'Front label image is required.' }, { status: 400 })
+      return Response.json({ success: false, error: 'Front label image is required.' }, { status: 400 })
 
     if (!['wine','spirits','beer'].includes(category))
-      return NextResponse.json({ success: false, error: 'Invalid category.' }, { status: 400 })
+      return Response.json({ success: false, error: 'Invalid category.' }, { status: 400 })
 
         const systemPrompt = [
       'The text below is the verbatim federal regulation you must apply. It was',
@@ -41,7 +45,7 @@ export async function POST(request: NextRequest) {
       '',
       '=== BEGIN REGULATION TEXT ===',
       '',
-      getCfrCorpus(category),
+      getCfrCorpus(category, host.readCfrFile),
       '',
       '=== END REGULATION TEXT ===',
       '',
@@ -68,9 +72,9 @@ export async function POST(request: NextRequest) {
     const categoryLabel = category === 'beer' ? 'malt beverage' : category
 
     const [measurement, backMeasurement] = await Promise.all([
-      measureLabel(imageBase64, labelWidthMm, labelHeightMm, 'front'),
+      measureLabel(imageBase64, labelWidthMm, labelHeightMm, 'front', host.reserveVisionRequest),
       backImageBase64
-        ? measureLabel(backImageBase64, backLabelWidthMm, backLabelHeightMm, 'back')
+        ? measureLabel(backImageBase64, backLabelWidthMm, backLabelHeightMm, 'back', host.reserveVisionRequest)
         : Promise.resolve(null),
     ])
 
@@ -99,9 +103,9 @@ export async function POST(request: NextRequest) {
     const parsed = enforceReportRules(JSON.parse(raw))
     const report: ComplianceReport = { ...parsed, category, lang: 'en', analyzed_at: new Date().toISOString() }
 
-    return NextResponse.json({ success: true, report })
+    return Response.json({ success: true, report })
   } catch (error) {
     console.error('Check API error:', error)
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : 'An unexpected error occurred.' }, { status: 500 })
+    return Response.json({ success: false, error: error instanceof Error ? error.message : 'An unexpected error occurred.' }, { status: 500 })
   }
 }
